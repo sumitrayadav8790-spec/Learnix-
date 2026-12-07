@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#131314">
+<title>YOUR ASSISTANT</title>
+<style>
+:root{--bg:#131314;--panel:#1e1f20;--hover:#292b2e;--line:#35373a;--text:#e3e3e3;--muted:#9aa0a6;--blue:#8ab4f8;--grad:linear-gradient(90deg,#4285f4,#9b72cb,#d96570)}
+*{box-sizing:border-box}body{margin:0;height:100dvh;display:flex;overflow:hidden;background:var(--bg);color:var(--text);font:15px Arial,sans-serif}
+button,textarea,input{font:inherit}button{cursor:pointer;color:inherit}
+.sidebar{width:250px;flex-shrink:0;background:var(--panel);border-right:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:13px;z-index:3}
+.brand{font-size:20px;font-weight:700;background:var(--grad);background-clip:text;color:transparent;padding:9px 5px}
+.new{padding:12px;border:1px solid var(--line);border-radius:24px;background:var(--hover);text-align:left}
+.smalltitle{font-size:11px;color:var(--muted);letter-spacing:1px;padding:8px 4px 0}
+.history{overflow:auto;flex:1}.history button{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;background:none;border:0;padding:10px;border-radius:9px;font-size:13px}.history button:hover,.history button.active{background:var(--hover)}
+.settings{background:none;border:1px solid var(--line);border-radius:10px;padding:11px;text-align:left}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}.top{height:58px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 17px}
+.top strong{font-size:15px}.status{border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:7px 11px;color:var(--muted);font-size:12px}
+.menu{display:none;background:none;border:0;font-size:22px}
+.chat{width:min(850px,100%);margin:0 auto;padding:24px 18px;flex:1;overflow:auto;display:flex;flex-direction:column;gap:22px}
+.welcome{margin:auto 0;text-align:center}.welcome h1{font-size:clamp(30px,5vw,44px);background:var(--grad);background-clip:text;color:transparent;margin-bottom:8px}.welcome p{color:var(--muted);margin-bottom:25px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:620px;margin:auto}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;text-align:left;font-size:13px;line-height:1.5}.card b{display:block;color:var(--blue);margin-bottom:5px}
+.msg{display:flex;gap:11px;align-items:flex-start}.msg.user{justify-content:flex-end}.avatar{width:30px;height:30px;border-radius:50%;background:var(--grad);display:grid;place-items:center;flex-shrink:0}.bubble{max-width:88%;line-height:1.65;overflow-wrap:anywhere}.user .bubble{background:#292b2e;padding:11px 15px;border-radius:17px 17px 4px 17px;white-space:pre-wrap}.ai .bubble{padding:2px 4px}.bubble pre{white-space:pre-wrap;overflow:auto;background:#090a0c;padding:12px;border-radius:9px}.bubble code{background:#333;padding:2px 4px;border-radius:4px}.bubble pre code{background:none}
+.composerWrap{width:min(850px,100%);padding:8px 18px 15px;margin:0 auto}.modes{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px}.mode{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:7px 12px;color:var(--muted);font-size:12px}.mode.active{background:#26354d;color:#c2d9ff;border-color:#4b74b8}
+.composer{display:flex;gap:8px;align-items:flex-end;background:var(--panel);border:1px solid var(--line);border-radius:25px;padding:8px 10px}.composer textarea{flex:1;min-width:0;max-height:140px;resize:none;background:none;border:0;outline:0;color:var(--text);padding:9px 4px;line-height:1.4}.send{width:38px;height:38px;border:0;border-radius:50%;background:var(--blue);color:#111;font-weight:bold;font-size:19px}.send:disabled{opacity:.4}.hint{text-align:center;color:var(--muted);font-size:11px;margin-top:8px}
+.overlay{display:none;position:fixed;inset:0;background:#0009;z-index:2}.overlay.show{display:block}
+.modalbg{display:none;position:fixed;inset:0;background:#000b;z-index:5;place-items:center;padding:15px}.modalbg.show{display:grid}.modal{width:min(430px,100%);background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:22px}.modal h2{margin:0 0 17px}.modal label{display:block;color:var(--muted);font-size:13px;margin:12px 0 6px}.modal input{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px}.modal p{font-size:12px;color:var(--muted);line-height:1.5}.actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}.actions button{border:0;border-radius:20px;padding:9px 15px}.cancel{background:var(--hover)}.save{background:var(--blue);color:#111}
+@media(max-width:700px){.sidebar{position:fixed;inset:0 auto 0 0;transform:translateX(-105%);transition:.2s}.sidebar.open{transform:translateX(0)}.menu{display:block}.top{gap:10px}.cards{grid-template-columns:1fr}.chat{padding:20px 13px}.composerWrap{padding:8px 12px 13px}}
+</style>
+</head>
+<body>
+<div class="overlay" id="overlay" onclick="toggleSide(false)"></div>
+<aside class="sidebar" id="sidebar">
+ <div class="brand">✦ YOUR ASSISTANT</div>
+ <button class="new" onclick="newChat()">＋ New chat</button>
+ <div class="smalltitle">RECENT CHATS</div>
+ <div class="history" id="history"></div>
+ <button class="settings" onclick="openSettings()">⚙ Connection settings</button>
+</aside>
+<main class="main">
+ <header class="top"><div style="display:flex;align-items:center;gap:12px"><button class="menu" onclick="toggleSide(true)">☰</button><strong>YOUR ASSISTANT</strong></div><button class="status" id="status" onclick="openSettings()">Set up AI</button></header>
+ <section class="chat" id="chat">
+  <div class="welcome"><h1>How can I help you today?</h1><p>Your personal AI assistant for ideas, learning and creativity.</p>
+   <div class="cards">
+    <button class="card" onclick="suggest('Explain a difficult topic in simple words.')"><b>🧠 Learn something</b>Get a clear explanation of any topic.</button>
+    <button class="card" onclick="suggest('Help me brainstorm a creative project idea.')"><b>💡 Get ideas</b>Explore fresh ideas and possibilities.</button>
+    <button class="card" onclick="suggest('Help me write a professional email.')"><b>✍️ Write something</b>Draft and improve your writing.</button>
+    <button class="card" onclick="suggest('Teach me the basics of coding.')"><b>💻 Learn coding</b>Start with beginner-friendly lessons.</button>
+   </div>
+  </div>
+ </section>
+ <div class="composerWrap">
+  <div class="modes"><button class="mode active" data-mode="chat" onclick="setMode('chat')">💬 Chat</button><button class="mode" data-mode="image" onclick="setMode('image')">🎨 Image prompt</button><button class="mode" data-mode="video" onclick="setMode('video')">🎬 Storyboard</button></div>
+  <div class="composer"><textarea id="prompt" rows="1" placeholder="Message YOUR ASSISTANT…"></textarea><button class="send" id="send" onclick="sendMessage()">↑</button></div>
+  <div class="hint">AI can make mistakes. Check important information.</div>
+ </div>
+</main>
+<div class="modalbg" id="modalbg"><div class="modal"><h2>Connection settings</h2><label for="worker">Cloudflare Worker URL</label><input id="worker" type="url" placeholder="https://your-worker.workers.dev"><p>Keep your Gemini API key in Cloudflare Worker secrets. Do not put it in this public website.</p><div class="actions"><button class="cancel" onclick="closeSettings()">Cancel</button><button class="save" onclick="saveSettings()">Save</button></div></div></div>
+<script>
+const $=id=>document.getElementById(id),KEY='your-assistant-worker',HIST='your-assistant-history';
+let worker=localStorage.getItem(KEY)||'',chats=read(HIST,[]),current=null,mode='chat',busy=false;
+function read(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}}
+function persist(){localStorage.setItem(HIST,JSON.stringify(chats))}
+function updateStatus(){$('status').textContent=worker?'● Worker configured':'Set up AI';$('status').style.color=worker?'#81c995':''}
+function toggleSide(v){$('sidebar').classList.toggle('open',v);$('overlay').classList.toggle('show',v)}
+function openSettings(){$('worker').value=worker;$('modalbg').classList.add('show');toggleSide(false)}
+function closeSettings(){$('modalbg').classList.remove('show')}
+function saveSettings(){let v=$('worker').value.trim();if(!/^https:\/\//i.test(v)){alert('Enter a valid HTTPS Worker URL.');return}worker=v.replace(/\/+$/,'');localStorage.setItem(KEY,worker);updateStatus();closeSettings()}
+function welcome(){ $('chat').innerHTML='<div class="welcome"><h1>How can I help you today?</h1><p>Your personal AI assistant for ideas, learning and creativity.</p><div class="cards"><button class="card" onclick="suggest(\'Explain a difficult topic in simple words.\')"><b>🧠 Learn something</b>Get a clear explanation of any topic.</button><button class="card" onclick="suggest(\'Help me brainstorm a creative project idea.\')"><b>💡 Get ideas</b>Explore fresh ideas and possibilities.</button><button class="card" onclick="suggest(\'Help me write a professional email.\')"><b>✍️ Write something</b>Draft and improve your writing.</button><button class="card" onclick="suggest(\'Teach me the basics of coding.\')"><b>💻 Learn coding</b>Start with beginner-friendly lessons.</button></div></div>'}
+function suggest(v){$('prompt').value=v;$('prompt').focus()}
+function newChat(){current=null;welcome();renderHistory();$('prompt').value='';toggleSide(false)}
+function renderHistory(){let h=$('history');h.innerHTML='';chats.forEach(c=>{let b=document.createElement('button');b.textContent=c.title;b.className=c.id===current?'active':'';b.onclick=()=>loadChat(c.id);h.append(b)})}
+function loadChat(id){let c=chats.find(x=>x.id===id);if(!c)return;current=id;$('chat').innerHTML='';c.messages.forEach(m=>draw(m.role,m.text,false));renderHistory();toggleSide(false)}
+function ensureChat(text){let c=chats.find(x=>x.id===current);if(!c){c={id:Date.now().toString(),title:text.slice(0,38)||'New chat',messages:[]};chats.unshift(c);current=c.id}return c}
+function draw(role,text,save=true){let row=document.createElement('div');row.className='msg '+(role==='user'?'user':'ai');if(role!=='user'){let a=document.createElement('div');a.className='avatar';a.textContent='✦';row.append(a)}let b=document.createElement('div');b.className='bubble';if(role==='user')b.textContent=text;else b.textContent=text;row.append(b);$('chat').append(row);if(save){let c=chats.find(x=>x.id===current);c.messages.push({role,text});persist();renderHistory()}$('chat').scrollTop=$('chat').scrollHeight}
+function setMode(m){mode=m;document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));$('prompt').placeholder=m==='chat'?'Message YOUR ASSISTANT…':m==='image'?'Describe an image to create a detailed prompt…':'Describe a video for a scene-by-scene storyboard…'}
+$('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}});$('prompt').addEventListener('input',e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,130)+'px'});
+async function sendMessage(){if(busy)return;let text=$('prompt').value.trim();if(!text)return;if(!worker){openSettings();return}let question=text;if(mode==='image')question='Turn this idea into a detailed image-generation prompt. Do not claim to generate an image. Idea: '+text;if(mode==='video')question='Create a 4-scene storyboard. For each scene give visual description, camera movement and action. This is a written storyboard, not a rendered video. Idea: '+text;ensureChat(text);$('chat').querySelector('.welcome')?.remove();draw('user',text);$('prompt').value='';$('prompt').style.height='auto';busy=true;$('send').disabled=true;draw('assistant','Thinking…',false);let pending=$('chat').lastElementChild;try{let r=await fetch(worker,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question})});let data=await r.json();if(!r.ok)throw Error(data.error||'Request failed ('+r.status+')');let answer=data.answer||data.reply||data.response;if(typeof answer!=='string'||!answer.trim())throw Error('Worker response must include an answer field.');pending.remove();draw('assistant',answer)}catch(e){pending.remove();draw('assistant','Could not connect to the AI service: '+e.message+'. Check the Worker URL, CORS settings and Worker response format.')}finally{busy=false;$('send').disabled=false;$('prompt').focus()}}
+updateStatus();renderHistory();
+</script>
+</body>
+</html>
